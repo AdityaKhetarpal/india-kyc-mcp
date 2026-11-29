@@ -105,10 +105,86 @@ def health(request: Request) -> JSONResponse:
     return JSONResponse({"ok": True, "server": "india-kyc", "version": __version__})
 
 
+# Files for search engines, AI assistants and phones, written from PUBLIC_URL so they always match the deployment
+ROBOTS = f"User-agent: *\nAllow: /\n\nSitemap: {PUBLIC_URL}/sitemap.xml\n"
+SITEMAP = (
+    '<?xml version="1.0" encoding="UTF-8"?>\n'
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    f"  <url><loc>{PUBLIC_URL}/</loc><changefreq>monthly</changefreq><priority>1.0</priority></url>\n"
+    "</urlset>\n"
+)
+LLMS = "\n".join([
+    "# India KYC MCP",
+    "",
+    "> A free, hosted MCP server that lets Claude, Cursor and other AI assistants check Indian IFSC codes, PIN codes, addresses, GSTINs and PANs during vendor or customer onboarding. No API key.",
+    "",
+    f"Connect any MCP client to {PUBLIC_URL}/mcp (streamable HTTP). Built by Aditya Khetarpal (portfolio: https://adityakhetarpal.vercel.app). Source code: {REPO}",
+    "",
+    "## Tools",
+    "",
+    *(f"- `{name}` ({SOURCE[kind].lower()}): {about}" for _, name, about, kind in TOOLS),
+    "",
+    "## Pages",
+    "",
+    f"- [Landing page]({PUBLIC_URL}/): what the server does, how to connect, and a box to try one check",
+    f"- [Health check]({PUBLIC_URL}/health): returns {{\"ok\": true}}",
+    "",
+])
+MANIFEST = {
+    "name": "India KYC MCP server",
+    "short_name": "India KYC",
+    "description": "Let your AI assistant check Indian IFSC codes, PIN codes, GSTINs and PANs. Free, no API key.",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#f7f6f1",
+    "theme_color": "#f7f6f1",
+    "icons": [
+        {"src": "/icon.svg", "sizes": "any", "type": "image/svg+xml"},
+        {"src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png"},
+    ],
+}
+NOT_FOUND = f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Page not found · India KYC MCP server</title><meta name="robots" content="noindex">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<style>body{{margin:0;font:16px/1.55 system-ui,sans-serif;background:#f7f6f1;color:#10201e}}main{{max-width:620px;margin:12vh auto;padding:0 24px}}
+a{{color:#0b6e5f}}code{{background:#efede6;padding:2px 6px;border-radius:4px}}@media(prefers-color-scheme:dark){{body{{background:#0a1413;color:#e7ece9}}a{{color:#5fd0bb}}code{{background:#14211f}}}}</style></head>
+<body><main><h1>Page not found</h1>
+<p>This address doesn't exist on the India KYC MCP server.</p>
+<p>The MCP endpoint is <code>{PUBLIC_URL}/mcp</code>. The <a href="/">landing page</a> shows how to connect, and the code is on <a href="{REPO}">GitHub</a>.</p>
+</main></body></html>"""
+
+
+def robots(request: Request) -> Response:
+    return Response(ROBOTS, media_type="text/plain", headers=CACHE)
+
+
+def sitemap(request: Request) -> Response:
+    return Response(SITEMAP, media_type="application/xml", headers=CACHE)
+
+
+def llms(request: Request) -> Response:
+    return Response(LLMS, media_type="text/plain", headers=CACHE)
+
+
+def manifest(request: Request) -> JSONResponse:
+    return JSONResponse(MANIFEST, media_type="application/manifest+json", headers=CACHE)
+
+
+async def not_found(request: Request, exc: Exception) -> Response:
+    # a readable page for people; tools and scripts still get the 404 status
+    return HTMLResponse(NOT_FOUND, status_code=404)
+
+
 # the MCP app already serves /mcp (and runs the session manager in its lifespan); add the page, icons and fonts to it
 app.router.routes[:0] = [
     Route("/", landing),
     Route("/health", health),
     *(Route(path, static_file) for path in FILES),
     Route("/fonts/{name}", font),
+    Route("/robots.txt", robots),
+    Route("/sitemap.xml", sitemap),
+    Route("/llms.txt", llms),
+    Route("/manifest.webmanifest", manifest),
 ]
+app.add_exception_handler(404, not_found)

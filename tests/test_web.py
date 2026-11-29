@@ -52,3 +52,18 @@ def test_logo_icons_and_fonts(client):
     # only the bundled font files are served, nothing else from disk
     assert client.get("/fonts/..%2F..%2Fweb.py").status_code == 404
     assert client.get("/fonts/OFL.txt").status_code == 404
+
+
+def test_search_engine_and_phone_files(client):
+    page = client.get("/").text
+    assert 'rel="canonical"' in page and "application/ld+json" in page and 'rel="manifest"' in page
+    robots = client.get("/robots.txt")
+    assert robots.status_code == 200 and "Sitemap:" in robots.text
+    assert "<urlset" in client.get("/sitemap.xml").text
+    assert "/mcp" in client.get("/llms.txt").text
+    assert client.get("/manifest.webmanifest").json()["short_name"] == "India KYC"
+
+
+def test_unknown_page_is_a_readable_404(client):
+    r = client.get("/no-such-page")
+    assert r.status_code == 404 and "Page not found" in r.text
