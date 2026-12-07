@@ -1,22 +1,22 @@
-# Live check (2026-11-30 13:39 UTC)
+# Live check (2026-12-07 13:25 UTC)
 
 Real calls to the public APIs through an MCP client session.
 
 | Result | Tool | Arguments | Time |
 |---|---|---|---|
-| ✅ | `lookup_ifsc` | ifsc=HDFC0000001 | 0.77s |
-| ✅ | `lookup_ifsc` | ifsc=KKBK0000261 | 0.67s |
-| ✅ | `lookup_ifsc` | ifsc=SBIN0000691 | 0.7s |
-| ✅ | `lookup_ifsc` | ifsc=HDFC0ZZZZZZ | 0.69s |
-| ✅ | `lookup_pincode` | pincode=110001 | 0.44s |
-| ✅ | `lookup_pincode` | pincode=560001 | 0.4s |
-| ✅ | `lookup_pincode` | pincode=999999 | 0.41s |
-| ✅ | `find_pincode` | place=Connaught Place | 0.53s |
+| ✅ | `lookup_ifsc` | ifsc=HDFC0000001 | 0.93s |
+| ✅ | `lookup_ifsc` | ifsc=KKBK0000261 | 0.69s |
+| ✅ | `lookup_ifsc` | ifsc=SBIN0000691 | 0.72s |
+| ✅ | `lookup_ifsc` | ifsc=HDFC0ZZZZZZ | 0.79s |
+| ✅ | `lookup_pincode` | pincode=110001 | 0.29s |
+| ✅ | `lookup_pincode` | pincode=560001 | 0.27s |
+| ✅ | `lookup_pincode` | pincode=999999 | 0.26s |
+| ✅ | `find_pincode` | place=Connaught Place | 0.28s |
 | ✅ | `check_address` | pincode=560001, city=Bangalore, state=Karnataka | 0.0s |
 | ✅ | `check_address` | pincode=560001, city=Mumbai, state=Maharashtra | 0.0s |
 | ✅ | `validate_gstin` | gstin=27AAPFU0939F1ZV | 0.0s |
 | ✅ | `validate_gstin` | gstin=27AAPFU0939F1ZW | 0.0s |
-| ✅ | `verify_vendor` | gstin=27AAPFU0939F1ZV, pan=AAPFU0939F, ifsc=HDFC0000001, pincode=400018, city=Mumbai, state=Maharashtra | 0.43s |
+| ✅ | `verify_vendor` | gstin=27AAPFU0939F1ZV, pan=AAPFU0939F, ifsc=HDFC0000001, pincode=400018, city=Mumbai, state=Maharashtra | 0.2s |
 | ✅ | `verify_vendor` | gstin=27AAPFU0939F1ZV, pan=AAPFU0939G, ifsc=HDFC0000001, pincode=560001, city=Mumbai, state=Karnataka | 0.0s |
 
 ## Responses
